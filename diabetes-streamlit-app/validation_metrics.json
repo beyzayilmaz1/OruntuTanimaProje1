@@ -1,0 +1,32 @@
+{
+  "cv_folds": 5,
+  "random_state": 42,
+  "n_samples": 768,
+  "metrics": {
+    "roc_auc": {
+      "mean": 0.8390964360587002,
+      "std": 0.022908740332755882
+    },
+    "precision": {
+      "mean": 0.6794834230313451,
+      "std": 0.04365924843065801
+    },
+    "recall": {
+      "mean": 0.626764500349406,
+      "std": 0.07279340693989539
+    },
+    "f1": {
+      "mean": 0.6493286291836833,
+      "std": 0.0449281748545201
+    },
+    "log_loss": {
+      "mean": 0.4713060033984857,
+      "std": 0.024379721176381486
+    },
+    "brier_score": {
+      "mean": 0.15569404927992317,
+      "std": 0.01058805346012722
+    }
+  },
+  "note": "Metrikler stratifiye 5-fold CV ortalamasi; olasiliklar sigmoid kalibrasyonu ile."
+}
