@@ -6,3 +6,6 @@ matplotlib
 seaborn
 shap
 jupyter
+joblib
+streamlit
+plotly

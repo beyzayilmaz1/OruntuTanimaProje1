@@ -11,14 +11,19 @@ from sklearn.preprocessing import StandardScaler
 
 
 def _base_random_forest(random_state: int) -> RandomForestClassifier:
+    """
+    Genelleme odakli RF: sig agaclar, buyuk yapraklar, bootstrap alt-ornekleme (max_samples),
+    coklu agac ile varyans azaltma. Kucuk tabular veride asiri uyma riskini dusurur.
+    """
     return RandomForestClassifier(
         class_weight="balanced",
-        n_estimators=150,
-        max_depth=4,
-        min_samples_leaf=12,
-        min_samples_split=25,
-        max_features="sqrt",
-        min_impurity_decrease=0.0005,
+        n_estimators=280,
+        max_depth=3,
+        min_samples_leaf=22,
+        min_samples_split=40,
+        max_features=0.35,
+        min_impurity_decrease=0.0012,
+        max_samples=0.82,
         random_state=random_state,
     )
 
