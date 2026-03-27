@@ -178,69 +178,127 @@ if not model_ready:
     st.error(f"Model yuklenemedi: {model_error}")
     st.warning("Model dosyalari hazir olana kadar tahmin devre disidir.")
 
-# Sidebar inputs with enhanced UI
+# Sidebar: once tum klinik slider'lar (kan basinci dahil), sonra BMI — ustte gorunur, kaydirma gerekmez
 with st.sidebar:
-    st.header('Hasta Klinik Olcumleri')
-    
-    # BMI calculator section
-    st.subheader("BMI Hesaplayici", help="Boy ve kilodan BMI hesapla")
-    bmi_method = st.radio("BMI giris yontemi:", ["BMI dogrudan gir", "Boy/kilodan hesapla"])
-    
-    bmi_value = 26.2  # Default value
+    st.header("Hasta klinik olcumleri")
+
+    st.subheader("Klinik parametreler")
+    v_preg = st.slider(
+        "Gebelik sayisi",
+        0,
+        17,
+        2,
+        help=CLINICAL_DEFINITIONS["Pregnancies"],
+    )
+    v_glucose = st.slider(
+        "Glikoz (mg/dL)",
+        50,
+        300,
+        120,
+        help=CLINICAL_DEFINITIONS["Glucose"],
+    )
+    v_bp = st.slider(
+        "Diyastolik kan basinci (mmHg)",
+        30,
+        120,
+        70,
+        help=CLINICAL_DEFINITIONS["BloodPressure"],
+    )
+    v_skin = st.slider(
+        "Deri kalinligi (mm)",
+        0,
+        99,
+        20,
+        help=CLINICAL_DEFINITIONS["SkinThickness"],
+    )
+    v_insulin = st.slider(
+        "Insulin (μU/mL)",
+        0,
+        846,
+        100,
+        help=CLINICAL_DEFINITIONS["Insulin"],
+    )
+    v_dpf = st.slider(
+        "Diyabet genetik risk skoru",
+        0.08,
+        2.5,
+        0.5,
+        step=0.01,
+        help=CLINICAL_DEFINITIONS["DiabetesPedigreeFunction"],
+    )
+    v_age = st.slider(
+        "Yas (yil)",
+        20,
+        85,
+        35,
+        help=CLINICAL_DEFINITIONS["Age"],
+    )
+
+    st.divider()
+    st.subheader("BMI")
+    bmi_method = st.radio("BMI giris yontemi", ["BMI dogrudan gir", "Boy/kilodan hesapla"])
+    bmi_value = 26.2
     if bmi_method == "Boy/kilodan hesapla":
         col1, col2 = st.columns(2)
         with col1:
             height_cm = st.number_input("Boy (cm)", min_value=100, max_value=250, value=170)
         with col2:
             weight_kg = st.number_input("Kilo (kg)", min_value=30, max_value=200, value=75)
-        
         if height_cm > 0 and weight_kg > 0:
-            bmi_value = weight_kg / ((height_cm/100) ** 2)
+            bmi_value = weight_kg / ((height_cm / 100) ** 2)
             st.success(f"Hesaplanan BMI: **{bmi_value:.1f}** kg/m²")
             bmi_category = "Saglikli" if bmi_value < 25 else "Fazla Kilolu" if bmi_value < 30 else "Obez"
             st.write(f"**Kategori:** {bmi_category}")
     else:
-        bmi_value = st.slider('BMI (kg/m²)', 15.0, 50.0, 26.2, step=0.1, 
-                              help=CLINICAL_DEFINITIONS['BMI'])
-    
+        bmi_value = st.slider(
+            "BMI (kg/m²)",
+            15.0,
+            50.0,
+            26.2,
+            step=0.1,
+            help=CLINICAL_DEFINITIONS["BMI"],
+        )
+
     st.divider()
-    
-    # Add clinical definitions expander
-    with st.expander("ℹ️ Olcum Tanimlari"):
+    with st.expander("Olcum tanimlari"):
         for feature, definition in CLINICAL_DEFINITIONS.items():
             st.markdown(f"**{feature}**: {definition}")
-    
-    # Explain blood pressure measurement
-    st.markdown("""
-    <div style="background-color:#e6f7ff; padding:10px; border-radius:5px; margin-top:10px">
-    <small>💡 <strong>Kan Basinci Notu</strong>: 
-    Bu model yalnizca diyastolik kan basincini kullanir; analizimizde daha yuksek tahmin gucu gostermistir.
-    Sistolik basinc orijinal veri setinde yer almamaktadir.</small>
-    </div>
-    """, unsafe_allow_html=True)
 
-def user_input_features():
-    inputs = {}
-    inputs['Pregnancies'] = st.sidebar.slider('Pregnancies', 0, 17, 2, 
-                                             help=CLINICAL_DEFINITIONS['Pregnancies'])
-    inputs['Glucose'] = st.sidebar.slider('Glucose (mg/dL)', 50, 300, 120, 
-                                         help=CLINICAL_DEFINITIONS['Glucose'])
-    inputs['BloodPressure'] = st.sidebar.slider('Diastolic BP (mmHg)', 30, 120, 70, 
-                                               help=CLINICAL_DEFINITIONS['BloodPressure'])
-    inputs['SkinThickness'] = st.sidebar.slider('Skin Thickness (mm)', 0, 99, 20, 
-                                               help=CLINICAL_DEFINITIONS['SkinThickness'])
-    inputs['Insulin'] = st.sidebar.slider('Insulin (μU/mL)', 0, 846, 100, 
-                                         help=CLINICAL_DEFINITIONS['Insulin'])
-    inputs['BMI'] = bmi_value  # Use calculated or direct value
-    inputs['DiabetesPedigreeFunction'] = st.sidebar.slider('Diabetes Genetic Risk', 0.08, 2.5, 0.5, step=0.01, 
-                                                          help=CLINICAL_DEFINITIONS['DiabetesPedigreeFunction'])
-    inputs['Age'] = st.sidebar.slider('Yas (yil)', 20, 85, 35, 
-                                     help=CLINICAL_DEFINITIONS['Age'])
-    
-    return pd.DataFrame([inputs], columns=feature_names)
+    st.markdown(
+        """
+<div style="background-color:#e6f7ff; padding:10px; border-radius:5px; margin-top:10px">
+<small><strong>Kan basinci</strong>: Model diyastolik (kucuk tansiyon) degerini kullanir.</small>
+</div>
+""",
+        unsafe_allow_html=True,
+    )
 
-# Get user input
-input_df = user_input_features()
+    st.markdown(
+        """
+---
+**Klinik risk esikleri**:
+- Glukoz >140 mg/dL → Prediyabet
+- BMI >25 kg/m² → Fazla kilolu
+- BMI >30 kg/m² → Obezite
+- Yas >45 yil → Artmis risk
+"""
+    )
+
+input_df = pd.DataFrame(
+    [
+        {
+            "Pregnancies": v_preg,
+            "Glucose": v_glucose,
+            "BloodPressure": v_bp,
+            "SkinThickness": v_skin,
+            "Insulin": v_insulin,
+            "BMI": bmi_value,
+            "DiabetesPedigreeFunction": v_dpf,
+            "Age": v_age,
+        }
+    ],
+    columns=feature_names,
+)
 
 # Display user inputs in cards
 st.subheader('Hasta Girdi Ozeti')
@@ -492,15 +550,6 @@ if st.button('Diyabet Riskini Degerlendir', type="primary", use_container_width=
         st.error(f"Ozellik onem verisi kullanilamiyor: {str(e)}")
 
 # Key Insights Section
-st.sidebar.markdown("""
----
-**Klinik Risk Esikleri**:
-- Glukoz >140 mg/dL → Prediyabet
-- BMI >25 kg/m² → Fazla Kilolu
-- BMI >30 kg/m² → Obezite
-- Yas >45 yil → Artmis risk
-""")
-
 st.subheader('Model Icgoruleri')
 col1, col2 = st.columns(2)
 
